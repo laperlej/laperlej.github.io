@@ -1,4 +1,5 @@
 import { defineConfig } from "astro/config";
+import sitemap from "@astrojs/sitemap";
 import { copyFile, mkdir, readdir } from "node:fs/promises";
 
 const POSTS_DIR = new URL("./src/content/posts/", import.meta.url);
@@ -28,7 +29,10 @@ function rawMarkdown() {
 
 export default defineConfig({
   site: "https://jonathanlaperle.com",
-  integrations: [rawMarkdown()],
+  // sitemap() needs no filter here: it is handed the five real pages (/, /about/,
+  // /posts/, /posts/<slug>/, /work/) and never sees 404.html or rss.xml, so
+  // there is nothing to exclude. public/robots.txt points at sitemap-index.xml.
+  integrations: [sitemap(), rawMarkdown()],
   markdown: {
     shikiConfig: {
       themes: { light: "github-light", dark: "github-dark" },

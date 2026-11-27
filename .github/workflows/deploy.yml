@@ -35,14 +35,31 @@ jobs:
       - run: npm ci
       - uses: actions/configure-pages@v6
       - run: npm run build
-      - name: Check CNAME and icons survived the build
+        env:
+          # src/components/projects.ts reads process.env.GITHUB_TOKEN and fetches
+          # star counts from api.github.com at build time. Unauthenticated that
+          # is 60 requests/hour shared across every job on the runner's IP, and
+          # a 403 there is silent: the build falls back to fallbackStars and the
+          # page ships stale numbers. The automatic token raises the limit to
+          # 1000 requests/hour for this repository.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check CNAME, icons, feed and sitemap survived the build
         run: |
           for f in CNAME favicon.ico favicon-16x16.png favicon-32x32.png \
                    apple-touch-icon.png android-chrome-192x192.png \
-                   android-chrome-512x512.png site.webmanifest; do
+                   android-chrome-512x512.png site.webmanifest \
+                   robots.txt rss.xml sitemap-index.xml sitemap-0.xml; do
             test -f "dist/$f" || { echo "missing dist/$f"; exit 1; }
           done
           test "$(cat dist/CNAME)" = "jonathanlaperle.com"
+          # The rawMarkdown integration in astro.config.mjs copies post sources
+          # to dist/posts/<slug>.md. A broken copy is invisible in the rendered
+          # pages, so compare the bytes here.
+          for src in src/content/posts/*.md; do
+            cmp "$src" "dist/posts/$(basename "$src")" || exit 1
+          done
+          python3 -c "import sys,xml.dom.minidom as m; [m.parse(p) for p in sys.argv[1:]]" \
+            dist/rss.xml dist/sitemap-index.xml dist/sitemap-0.xml
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
