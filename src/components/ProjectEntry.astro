@@ -1,0 +1,31 @@
+---
+import type { ResolvedProject } from "./projects.ts";
+
+interface Props {
+  project: ResolvedProject;
+}
+
+const { project } = Astro.props;
+---
+
+<article class="entry">
+  <div class="entry-head">
+    <h3 class="entry-name">
+      {
+        project.url ? (
+          <a href={project.url}>{project.name}</a>
+        ) : (
+          <span>
+            {project.name} <span class="private">(private)</span>
+          </span>
+        )
+      }
+    </h3>
+    <p class="entry-facts">
+      <span>{project.language}</span>
+      {project.stars > 0 && <span class="stars">{project.stars} &#9733;</span>}
+    </p>
+  </div>
+  <p class="entry-desc">{project.blurb}</p>
+  {project.note && <p class="entry-note">{project.note}</p>}
+</article>

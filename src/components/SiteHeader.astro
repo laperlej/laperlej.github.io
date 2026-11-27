@@ -1,0 +1,24 @@
+---
+const links = [
+  { href: "/work/", label: "work" },
+  { href: "/posts/", label: "posts" },
+  { href: "/about/", label: "about" },
+];
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href || path.startsWith(href);
+---
+
+<header class="site-header">
+  <a class="home" href="/">jonathan laperle</a>
+  <nav class="site-nav" aria-label="Site">
+    {
+      links.map((link) => (
+        <a href={link.href} aria-current={isCurrent(link.href) ? "page" : undefined}>
+          {link.label}
+        </a>
+      ))
+    }
+    <a href="https://github.com/laperlej" rel="me">github</a>
+  </nav>
+</header>

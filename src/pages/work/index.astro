@@ -1,0 +1,47 @@
+---
+import Base from "../../layouts/Base.astro";
+import ProjectEntry from "../../components/ProjectEntry.astro";
+import { getProjects } from "../../components/projects.ts";
+
+const projects = await getProjects();
+const featured = projects.filter((p) => p.featured);
+const rest = projects.filter((p) => !p.featured);
+---
+
+<Base
+  title={`Work \u00b7 Jonathan Laperle`}
+  description="Open source by Jonathan Laperle: zellij plugins, terminal tools and Claude Code mods, in Rust and TypeScript."
+>
+  <section class="page-head">
+    <h1>Work</h1>
+    <p class="lead">
+      Terminal tooling, mostly. Star counts come from the GitHub API when the site is
+      built, so they are as current as the last deploy.
+    </p>
+  </section>
+
+  <section class="band">
+    <h2 class="band-label">Maintained</h2>
+    <div class="band-body stack stack-tight">
+      {featured.map((project) => <ProjectEntry project={project} />)}
+    </div>
+  </section>
+
+  <section class="band">
+    <h2 class="band-label">Also</h2>
+    <div class="band-body stack stack-tight">
+      {rest.map((project) => <ProjectEntry project={project} />)}
+    </div>
+  </section>
+
+  <section class="band">
+    <h2 class="band-label">Elsewhere</h2>
+    <div class="band-body stack">
+      <p class="entry-desc">
+        The rest is on GitHub: forks carrying patches, infrastructure roles, and older
+        work from a bioinformatics platform.
+      </p>
+      <p class="more"><a href="https://github.com/laperlej?tab=repositories">github.com/laperlej &rarr;</a></p>
+    </div>
+  </section>
+</Base>

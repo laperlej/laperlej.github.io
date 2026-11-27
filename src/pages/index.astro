@@ -1,30 +1,80 @@
 ---
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
+import PostEntry from "../components/PostEntry.astro";
+import ProjectEntry from "../components/ProjectEntry.astro";
+import { getProjects } from "../components/projects.ts";
 
 const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
-const fmt = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "UTC" });
+const recent = posts.slice(0, 5);
+
+const projects = await getProjects();
+const featured = projects.filter((p) => p.featured);
 ---
 
-<Base title="Jonathan Laperle" description="Notes on software by Jonathan Laperle.">
-  <h1>Jonathan Laperle</h1>
-  <p>Notes on software: what broke, what fixed it.</p>
+<Base
+  title="Jonathan Laperle"
+  description="Systems engineer. Terminal tooling in Rust and Go, and messaging infrastructure."
+  canonical="/"
+>
+  <section class="hero">
+    <h1>Jonathan Laperle<span class="caret" aria-hidden="true">&#9612;</span></h1>
+    <p class="lead">
+      Systems engineer. I build terminal tooling in Rust and Go, and work on messaging
+      infrastructure.
+    </p>
+    <dl class="spec">
+      <dt>writes</dt>
+      <dd>Rust, Go</dd>
+      <dt>builds</dt>
+      <dd>zellij plugins, CLI tools, Claude Code mods</dd>
+      <dt>works in</dt>
+      <dd>zellij, neovim, a shell</dd>
+    </dl>
+    <ul class="linkrow">
+      <li><a href="https://github.com/laperlej">github.com/laperlej</a></li>
+      <li><a href="/work/">work</a></li>
+      <li><a href="/posts/">posts</a></li>
+    </ul>
+  </section>
 
-  {posts.length === 0 && <p class="meta">No posts yet.</p>}
+  <section class="band">
+    <h2 class="band-label">Work</h2>
+    <div class="band-body stack">
+      <p class="entry-desc muted">
+        Most of what I publish started as something missing from my own setup. The zellij
+        plugins exist because switching sessions took too many keystrokes. claude-hop
+        exists because I was running more agents than I could track across tmux panes.
+      </p>
+      <div class="stack stack-tight">
+        {featured.map((project) => <ProjectEntry project={project} />)}
+      </div>
+      <p class="more"><a href="/work/">All projects &rarr;</a></p>
+    </div>
+  </section>
 
-  <ul class="posts">
-    {
-      posts.map((post) => (
-        <li>
-          <a href={`/posts/${post.id}/`}>{post.data.title}</a>{" "}
-          <time datetime={post.data.date.toISOString()}>
-            {fmt.format(post.data.date)}
-          </time>
-          {post.data.description && <p>{post.data.description}</p>}
-        </li>
-      ))
-    }
-  </ul>
+  <section class="band">
+    <h2 class="band-label">Posts</h2>
+    <div class="band-body stack">
+      {posts.length === 0 && <p class="entry-desc muted">Nothing published yet.</p>}
+      {
+        posts.length > 0 && (
+          <div class="stack stack-tight">
+            {recent.map((post) => (
+              <PostEntry post={post} />
+            ))}
+          </div>
+        )
+      }
+      {
+        posts.length > 0 && (
+          <p class="more">
+            <a href="/posts/">All posts &rarr;</a>
+          </p>
+        )
+      }
+    </div>
+  </section>
 </Base>

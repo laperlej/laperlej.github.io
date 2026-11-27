@@ -11,6 +11,9 @@ const posts = defineCollection({
     date: z.coerce.date(),
     description: z.string().optional(),
     tags: z.array(z.string()).default([]),
+    // Social card override. Omit it and the post uses public/og/<slug>.png,
+    // falling back to public/og/default.png. See src/components/og.ts.
+    image: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });

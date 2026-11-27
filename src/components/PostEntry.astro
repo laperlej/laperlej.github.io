@@ -1,0 +1,19 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  post: CollectionEntry<"posts">;
+}
+
+const { post } = Astro.props;
+const fmt = new Intl.DateTimeFormat("en-CA", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+});
+---
+
+<article class="post-entry">
+  <time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time>
+  <h3><a href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
+  {post.data.description && <p>{post.data.description}</p>}
+</article>

@@ -1,10 +1,63 @@
+/*
+ * jonathanlaperle.com
+ *
+ * Identity: a spec sheet, not a brochure.
+ *   - Monospace carries every piece of chrome (name, nav, headings, labels,
+ *     counts, code). A humanist sans carries prose only. No webfonts: both
+ *     stacks are already on the device, so the page needs zero font requests.
+ *   - Cool graphite ground with one accent, a deep teal-green. No warm paper,
+ *     no second hue, no gradient.
+ *   - Structure is hairline rules and a left label column, the way a man page
+ *     or a `--help` listing is structured. border-radius is 0 everywhere and
+ *     there are no shadows, so nothing reads as a card.
+ *   - Light and dark both come from prefers-color-scheme. No toggle, because a
+ *     toggle costs JavaScript and this site ships none.
+ */
+
 :root {
-  --text: #1a1a1a;
-  --muted: #5c5c5c;
-  --rule: #e2e2e2;
-  --link: #0b5fa5;
-  --bg: #fdfdfc;
-  --code-bg: #f4f4f2;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "DejaVu Sans Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  /* Light. #f2f3f4 is a cool grey: no yellow in it, so it is not paper. */
+  --bg: #f2f3f4;
+  --bg-2: #e7eaec;
+  --text: #15191d;
+  --muted: #566069;
+  --rule: #d2d7db;
+  --rule-strong: #b6bdc3;
+  --accent: #0a6e55;
+  --accent-text: #f2f3f4;
+
+  --wrap: 52rem;
+  --measure: 38rem;
+  --label-col: 7.5rem;
+  --gutter: 1.25rem;
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4.5rem;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0f12;
+    --bg-2: #14181d;
+    --text: #e3e7ea;
+    --muted: #8e99a3;
+    --rule: #1e242a;
+    --rule-strong: #2d353d;
+    --accent: #45d6a3;
+    --accent-text: #0c0f12;
+  }
 }
 
 *,
@@ -15,171 +68,672 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
 }
 
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  font-family: var(--sans);
   font-size: 1.0625rem;
-  line-height: 1.65;
-}
-
-.wrap {
-  max-width: 38rem;
-  margin: 0 auto;
-  padding: 2.5rem 1.25rem 4rem;
-}
-
-a {
-  color: var(--link);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-}
-
-.site-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  padding-bottom: 1.25rem;
-  margin-bottom: 2rem;
-  border-bottom: 1px solid var(--rule);
-}
-
-.site-header a.home {
-  font-weight: 600;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.site-header nav {
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
-h1,
-h2,
-h3 {
-  line-height: 1.25;
-  margin: 2rem 0 0.5rem;
-}
-
-h1 {
-  font-size: 1.8rem;
-  margin-top: 0;
-}
-
-h2 {
-  font-size: 1.3rem;
-}
-
-p,
-ul,
-ol {
-  margin: 0 0 1rem;
-}
-
-time,
-.meta {
-  color: var(--muted);
-  font-size: 0.875rem;
-  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
-}
-
-ul.posts {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-ul.posts li {
-  padding: 0.85rem 0;
-  border-bottom: 1px solid var(--rule);
-}
-
-ul.posts a {
-  font-weight: 600;
-}
-
-ul.posts p {
-  margin: 0.25rem 0 0;
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.9em;
-  background: var(--code-bg);
-  padding: 0.1em 0.3em;
-  border-radius: 3px;
-  /* Inline code is often a long URL or path with no break opportunity, which
-     overflows the viewport on a narrow screen. */
-  overflow-wrap: anywhere;
-}
-
-pre {
-  background: var(--code-bg);
-  padding: 0.9rem 1rem;
-  overflow-x: auto;
-  border-radius: 4px;
-}
-
-pre code {
-  background: none;
-  padding: 0;
-  /* Keep the break-word that Shiki's wrap:true sets inline on the pre; the
-     rule above would otherwise override it with anywhere and let code blocks
-     break mid-token. */
+  line-height: 1.6;
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   overflow-wrap: break-word;
 }
 
-blockquote {
-  margin: 1rem 0;
-  padding-left: 1rem;
-  border-left: 3px solid var(--rule);
-  color: var(--muted);
+::selection {
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
-img {
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+img,
+svg,
+video,
+canvas {
   max-width: 100%;
   height: auto;
 }
 
-hr {
-  border: 0;
-  border-top: 1px solid var(--rule);
-  margin: 2rem 0;
+/* ---------------------------------------------------------------- shell --- */
+
+.wrap {
+  width: min(100% - (2 * var(--gutter)), var(--wrap));
+  margin-inline: auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 
+main {
+  flex: 1;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip:focus {
+  position: static;
+  display: inline-block;
+  padding: var(--s2) 0;
+  font-family: var(--mono);
+}
+
+/* --------------------------------------------------------------- header --- */
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3) var(--s5);
+  padding: var(--s5) 0 var(--s4);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
+
+.site-header .home {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.site-header .home:hover {
+  color: var(--accent);
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4);
+  align-items: baseline;
+}
+
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.site-nav a::before {
+  content: "/";
+  color: var(--rule-strong);
+  margin-right: 0.15em;
+}
+
+.site-nav a:hover {
+  color: var(--accent);
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--text);
+}
+
+.site-nav a[aria-current="page"]::before {
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------- footer --- */
+
 .site-footer {
-  margin-top: 3rem;
-  padding-top: 1.25rem;
+  margin-top: var(--s8);
+  padding: var(--s4) 0 var(--s6);
   border-top: 1px solid var(--rule);
-  font-size: 0.875rem;
-  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  justify-content: space-between;
+}
+
+.site-footer a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------ typography --- */
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--mono);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 1.15rem + 1.6vw, 2.125rem);
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+h3 {
+  font-size: 1.0625rem;
+}
+
+p {
+  margin: 0;
+}
+
+.lead {
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  max-width: var(--measure);
+}
+
+.muted {
   color: var(--muted);
 }
 
+.mono {
+  font-family: var(--mono);
+}
+
+/* --------------------------------------------------------- label layout --- */
+
+/*
+ * Every block on the site is one of these rows: a mono label in a fixed left
+ * column and the content beside it. Below 54rem the label stacks on top.
+ * Both columns are minmax(0, …) so a wide child (a code block, a table, a long
+ * URL) shrinks instead of pushing the page sideways.
+ */
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s3);
+  padding: var(--s7) 0 0;
+}
+
+.band + .band {
+  border-top: 1px solid var(--rule);
+  margin-top: var(--s7);
+  padding-top: var(--s6);
+}
+
+.band > .band-label {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 0.35em;
+}
+
+.band > .band-body {
+  min-width: 0;
+}
+
+@media (min-width: 54rem) {
+  .band {
+    grid-template-columns: var(--label-col) minmax(0, 1fr);
+    gap: var(--s5);
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+}
+
+.stack-tight {
+  gap: var(--s3);
+}
+
+/* ----------------------------------------------------------------- hero --- */
+
+.hero {
+  padding: var(--s7) 0 0;
+}
+
+.hero h1 .caret {
+  color: var(--accent);
+  font-weight: 400;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 .caret {
+    animation: blink 1.2s step-end infinite;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.hero .lead {
+  margin-top: var(--s4);
+}
+
+/* Spec block: the three facts, set like a man page header. */
+.spec {
+  margin: var(--s5) 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: var(--s2) var(--s4);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
+
+.spec dt {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding-top: 0.25em;
+  white-space: nowrap;
+}
+
+.spec dd {
+  margin: 0;
+  min-width: 0;
+}
+
+/* ----------------------------------------------------------------- rows --- */
+
+/*
+ * Project and post entries. Hairline separators only: no border, no radius,
+ * no fill, so they read as a listing rather than a deck of cards.
+ */
+.entry {
+  padding: var(--s4) 0;
+  border-top: 1px solid var(--rule);
+  min-width: 0;
+}
+
+.entry:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.entry:last-child {
+  padding-bottom: 0;
+}
+
+.entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s1) var(--s3);
+}
+
+.entry-name {
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+  min-width: 0;
+}
+
+.entry-name a {
+  text-decoration: none;
+  color: var(--text);
+}
+
+.entry-name a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.entry-name .private {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.entry-facts {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  white-space: nowrap;
+}
+
+.entry-facts .stars {
+  color: var(--text);
+}
+
+.entry-desc {
+  margin-top: var(--s2);
+  max-width: var(--measure);
+  font-size: 1rem;
+}
+
+.entry-note {
+  margin-top: var(--s2);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  max-width: var(--measure);
+}
+
+.entry-note a {
+  color: var(--muted);
+}
+
+.entry-note a:hover {
+  color: var(--accent);
+}
+
+/* Post entries: date in its own column once there is room for one. */
+.post-entry {
+  padding: var(--s4) 0;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.post-entry:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.post-entry time {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.post-entry h3 a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.post-entry h3 a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.post-entry p {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  max-width: var(--measure);
+}
+
+@media (min-width: 34rem) {
+  .post-entry {
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: var(--s1) var(--s4);
+  }
+
+  .post-entry time {
+    grid-row: 1;
+    padding-top: 0.3em;
+  }
+
+  .post-entry h3,
+  .post-entry p {
+    grid-column: 2;
+  }
+}
+
+/* ----------------------------------------------------------------- more --- */
+
+.more {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  padding-top: var(--s4);
+  border-top: 1px solid var(--rule);
+}
+
+.more a {
+  text-decoration: none;
+}
+
+.more a:hover {
+  text-decoration: underline;
+}
+
+.linkrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  margin-top: var(--s5);
+  padding: 0;
+  list-style: none;
+}
+
+.linkrow a {
+  text-decoration: none;
+}
+
+.linkrow a:hover {
+  text-decoration: underline;
+}
+
+/* ----------------------------------------------------------------- page --- */
+
+.page-head {
+  padding: var(--s7) 0 0;
+}
+
+.page-head .lead {
+  margin-top: var(--s3);
+  color: var(--muted);
+  font-size: 1.0625rem;
+}
+
+/* ---------------------------------------------------------------- prose --- */
+
+.prose {
+  max-width: var(--measure);
+  min-width: 0;
+}
+
+.prose > * + * {
+  margin-top: var(--s4);
+}
+
+.prose > h2 {
+  margin-top: var(--s6);
+}
+
+.prose > h3 {
+  margin-top: var(--s5);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.25rem;
+  margin-top: var(--s3);
+}
+
+.prose li + li {
+  margin-top: var(--s2);
+}
+
+.prose li > p + p {
+  margin-top: var(--s2);
+}
+
+.prose blockquote {
+  margin: var(--s5) 0;
+  padding-left: var(--s4);
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: var(--s6) 0;
+}
+
+.prose :not(pre) > code {
+  font-family: var(--mono);
+  font-size: 0.875em;
+  background: var(--bg-2);
+  padding: 0.1em 0.3em;
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  background: var(--bg-2) !important;
+  border: 1px solid var(--rule);
+  padding: var(--s4);
+  margin: var(--s5) 0;
+  max-width: 100%;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+.prose pre code {
+  font-family: inherit;
+  background: none;
+  padding: 0;
+}
+
+/*
+ * Tables in posts become their own scroll container. A markdown table has no
+ * width budget and is the one thing most likely to blow out a 400px viewport.
+ */
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  margin: var(--s5) 0;
+}
+
+.prose th,
+.prose td {
+  text-align: left;
+  padding: var(--s2) var(--s4) var(--s2) 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.prose th {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.prose td code {
+  white-space: nowrap;
+}
+
+/* Shiki emits both themes inline; this is what activates the dark one. */
 @media (prefers-color-scheme: dark) {
-  /* Shiki dual-theme: swap in the dark token colours it emitted as variables. */
   .astro-code,
   .astro-code span {
     color: var(--shiki-dark) !important;
-    background-color: var(--shiki-dark-bg) !important;
     font-style: var(--shiki-dark-font-style) !important;
-    font-weight: var(--shiki-dark-font-weight) !important;
-    text-decoration: var(--shiki-dark-text-decoration) !important;
   }
+}
 
-  :root {
-    --text: #e8e6e3;
-    --muted: #a0a0a0;
-    --rule: #333;
-    --link: #79b8ff;
-    --bg: #161616;
-    --code-bg: #222;
-  }
+/* ----------------------------------------------------------------- post --- */
+
+.post-head {
+  padding: var(--s7) 0 0;
+}
+
+.post-meta {
+  margin-top: var(--s3);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s3);
+  align-items: baseline;
+}
+
+.post-meta a {
+  color: var(--muted);
+}
+
+.post-meta a:hover {
+  color: var(--accent);
+}
+
+.post-meta .sep {
+  color: var(--rule-strong);
+}
+
+.tag {
+  font-family: var(--mono);
+}
+
+/* ------------------------------------------------------------------ 404 --- */
+
+.notfound {
+  padding: var(--s8) 0;
+}
+
+.notfound .code {
+  font-family: var(--mono);
+  font-size: clamp(3rem, 2rem + 7vw, 5rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--rule-strong);
+}
+
+.post-body {
+  margin-top: var(--s6);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--rule);
+}
+
+.notfound h1 {
+  margin-top: var(--s4);
+}
+
+.notfound .lead {
+  margin-top: var(--s3);
 }

@@ -2,7 +2,18 @@
 import Base from "../layouts/Base.astro";
 ---
 
-<Base title="404 · Jonathan Laperle" canonical={null}>
-  <h1>404</h1>
-  <p>That page does not exist. <a href="/">Back to the post index.</a></p>
+<Base title={`404 \u00b7 Jonathan Laperle`} canonical={null}>
+  <section class="notfound">
+    <p class="code">404</p>
+    <h1>No such page</h1>
+    <p class="lead muted">
+      The URL does not match anything on this site. It may have been a post that moved.
+    </p>
+    <ul class="linkrow">
+      <li><a href="/">home</a></li>
+      <li><a href="/work/">work</a></li>
+      <li><a href="/posts/">posts</a></li>
+      <li><a href="/about/">about</a></li>
+    </ul>
+  </section>
 </Base>

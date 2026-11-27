@@ -1,0 +1,80 @@
+---
+import Base from "../../layouts/Base.astro";
+---
+
+<Base
+  title={`About \u00b7 Jonathan Laperle`}
+  description="Jonathan Laperle is a systems engineer working on messaging infrastructure and terminal tooling."
+>
+  <section class="page-head">
+    <h1>About</h1>
+  </section>
+
+  <section class="band">
+    <h2 class="band-label">Now</h2>
+    <div class="band-body prose">
+      <p>
+        I am a systems engineer. Day to day I work on messaging infrastructure: brokers,
+        the protocols clients speak to them, and the tooling that proves a change did not
+        make things worse.
+      </p>
+      <p>
+        Outside that I write Rust and Go, and I publish the small tools that come out of
+        my own setup. Two of them are zellij plugins, both listed in{" "}
+        <a href="https://github.com/zellij-org/awesome-zellij">awesome-zellij</a>: one
+        turns project directories into a flat session picker, the other is tmux
+        choose-tree rebuilt for zellij. Both compile to WebAssembly, which is how zellij
+        loads plugins.
+      </p>
+      <p>
+        More recently I have been building mods for Claude Code, because running several
+        agents at once turns out to need the same thing running several terminals needs:
+        one place that tells you which one is waiting on you.
+      </p>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2 class="band-label">How I work</h2>
+    <div class="band-body prose">
+      <p>
+        Everything happens in a terminal: zellij for sessions, neovim for editing, a shell
+        for the rest. That is less a preference than a constraint I keep choosing, and it
+        is why the tools I write are keyboard-first and start in under a second.
+      </p>
+      <p>
+        When I pick a language it is usually Rust, for the tools that have to be correct
+        and small, or Go, for the ones that have to talk to a network. I would rather read
+        a flag listing than a settings pane.
+      </p>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2 class="band-label">This site</h2>
+    <div class="band-body prose">
+      <p>
+        Static HTML built with <a href="https://astro.build">Astro</a>, hosted on GitHub
+        Pages. No JavaScript is shipped to the browser, no webfonts are downloaded, and
+        the typefaces are whatever monospace and sans the device already has.
+      </p>
+      <p>
+        Every post is also served as its markdown source at{" "}
+        <code>/posts/&lt;slug&gt;.md</code>, copied byte for byte at build time. Agents
+        reading this site should get the source, not a re-serialization of it.
+      </p>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2 class="band-label">Contact</h2>
+    <div class="band-body stack">
+      <p class="entry-desc">
+        Open an issue on the relevant repository, or find me on GitHub.
+      </p>
+      <ul class="linkrow">
+        <li><a href="https://github.com/laperlej">github.com/laperlej</a></li>
+      </ul>
+    </div>
+  </section>
+</Base>

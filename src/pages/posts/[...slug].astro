@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import { cardFor } from "../../components/og.ts";
 
 export async function getStaticPaths() {
   const posts = await getCollection("posts");
@@ -9,19 +10,41 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
-const fmt = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "UTC" });
+const fmt = new Intl.DateTimeFormat("en-CA", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+});
 ---
 
-<Base title={post.data.title} description={post.data.description}>
+<Base
+  title={`${post.data.title} · Jonathan Laperle`}
+  description={post.data.description}
+  image={cardFor(post.id, post.data.image)}
+  ogType="article"
+  publishedTime={post.data.date.toISOString()}
+>
   <article>
-    <h1>{post.data.title}</h1>
-    <p class="meta">
-      <time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time>
-      {post.data.tags.length > 0 && <span> &middot; {post.data.tags.join(", ")}</span>}
-      <span> &middot; <a href={`/posts/${post.id}.md`}>markdown source</a></span>
-    </p>
-    <Content />
+    <header class="post-head">
+      <h1>{post.data.title}</h1>
+      <p class="post-meta">
+        <time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time>
+        {
+          post.data.tags.length > 0 && (
+            <>
+              <span class="sep">/</span>
+              <span class="tag">{post.data.tags.join(", ")}</span>
+            </>
+          )
+        }
+        <span class="sep">/</span>
+        <a href={`/posts/${post.id}.md`}>markdown source</a>
+      </p>
+    </header>
+
+    <div class="post-body prose">
+      <Content />
+    </div>
   </article>
-  <hr />
-  <p class="meta"><a href="/">&larr; all posts</a></p>
+
+  <p class="linkrow"><a href="/posts/">&larr; all posts</a></p>
 </Base>

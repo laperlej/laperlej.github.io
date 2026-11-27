@@ -1,5 +1,8 @@
 ---
 import "../styles/global.css";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { CARD_HEIGHT, CARD_WIDTH, DEFAULT_CARD } from "../components/og.ts";
 
 interface Props {
   title: string;
@@ -10,13 +13,34 @@ interface Props {
    * 404 handler builds to 404.html, not 404/index.html).
    */
   canonical?: string | null;
+  /**
+   * Social card, as a site relative path or a full URL. Resolved to an
+   * absolute https URL below, because relative paths are ignored by every
+   * card renderer. Defaults to /og/default.png.
+   */
+  image?: string;
+  /** Open Graph type. Post pages pass "article"; everything else is a site page. */
+  ogType?: "website" | "article";
+  /** ISO 8601 publication date, emitted as article:published_time on posts. */
+  publishedTime?: string;
 }
 
-const { title, description, canonical: canonicalPath } = Astro.props;
+const {
+  title,
+  description,
+  canonical: canonicalPath,
+  image = DEFAULT_CARD,
+  ogType = "website",
+  publishedTime,
+} = Astro.props;
+
 const canonical =
   canonicalPath === null
     ? null
     : new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
+
+const cardUrl = new URL(image, Astro.site).href;
+const cardAlt = `${title}, on jonathanlaperle.com`;
 ---
 
 <!doctype html>
@@ -27,6 +51,24 @@ const canonical =
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#f2f3f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0f12" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Jonathan Laperle" />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={cardUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(CARD_WIDTH)} />
+    <meta property="og:image:height" content={String(CARD_HEIGHT)} />
+    <meta property="og:image:alt" content={cardAlt} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    {description && <meta name="twitter:description" content={description} />}
+    <meta name="twitter:image" content={cardUrl} />
+    <meta name="twitter:image:alt" content={cardAlt} />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
@@ -35,16 +77,12 @@ const canonical =
   </head>
   <body>
     <div class="wrap">
-      <header class="site-header">
-        <a class="home" href="/">Jonathan Laperle</a>
-        <nav><a href="https://github.com/laperlej">github.com/laperlej</a></nav>
-      </header>
-      <main>
+      <a class="skip" href="#main">Skip to content</a>
+      <SiteHeader />
+      <main id="main">
         <slot />
       </main>
-      <footer class="site-footer">
-        <p>jonathanlaperle.com</p>
-      </footer>
+      <SiteFooter />
     </div>
   </body>
 </html>
