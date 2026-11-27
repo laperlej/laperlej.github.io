@@ -18,7 +18,7 @@ const fmt = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "U
     {
       posts.map((post) => (
         <li>
-          <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+          <a href={`/posts/${post.id}/`}>{post.data.title}</a>{" "}
           <time datetime={post.data.date.toISOString()}>
             {fmt.format(post.data.date)}
           </time>

@@ -115,6 +115,9 @@ code {
   background: var(--code-bg);
   padding: 0.1em 0.3em;
   border-radius: 3px;
+  /* Inline code is often a long URL or path with no break opportunity, which
+     overflows the viewport on a narrow screen. */
+  overflow-wrap: anywhere;
 }
 
 pre {
@@ -127,6 +130,10 @@ pre {
 pre code {
   background: none;
   padding: 0;
+  /* Keep the break-word that Shiki's wrap:true sets inline on the pre; the
+     rule above would otherwise override it with anywhere and let code blocks
+     break mid-token. */
+  overflow-wrap: break-word;
 }
 
 blockquote {
