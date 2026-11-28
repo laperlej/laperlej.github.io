@@ -10,14 +10,16 @@
  * step in .github/workflows/deploy.yml.
  *
  * What it enforces:
- *   1. Every src/styles/themes/<name>.css defines all 14 themeable tokens
+ *   1. Every src/styles/themes/<name>.css defines all 22 themeable tokens
  *      in :root and all 8 colour tokens in the dark block.
  *   2. A theme file holds values only: :root blocks and one
  *      prefers-color-scheme: dark block, no other selector, no token
  *      outside the contract.
  *   3. Its header carries `Theme: <name>` matching the filename and a
  *      one-line `Description:`, which scripts/preview-themes.sh reads.
- *   4. global.css defines the 8 structural tokens and no themeable one.
+ *   4. global.css defines the 8 structural tokens and no themeable one,
+ *      still pins both code font sizes as literals, and still carries the
+ *      two clamps that bound --gutter and --label-col.
  *   5. No colour literal anywhere in src/ outside a theme file, except
  *      the two <meta name="theme-color"> tags in src/layouts/Base.astro,
  *      whose content attribute cannot hold a var().
@@ -44,9 +46,46 @@ const COLOUR = [
   "--accent",
   "--accent-text",
 ];
+const PROSE = ["--prose-size", "--prose-leading", "--prose-gap", "--lead-size"];
+const HEADING = ["--h1-size", "--h2-size", "--h3-size", "--heading-leading"];
 const MEASURE = ["--wrap", "--measure", "--label-col", "--gutter"];
-const THEMEABLE = [...TYPE, ...COLOUR, ...MEASURE];
+const THEMEABLE = [...TYPE, ...COLOUR, ...PROSE, ...HEADING, ...MEASURE];
 const STRUCTURAL = ["--s1", "--s2", "--s3", "--s4", "--s5", "--s6", "--s7", "--s8"];
+
+/* The two code rules, pinned. The budget is measured at the first one, so
+ * both font sizes stay literal in global.css and no theme gets a token for
+ * them. Checked as (selector, declaration) pairs. */
+const CODE_PINS = [
+  [".prose pre", "font-size: 0.8125rem;"],
+  [".prose :not(pre) > code", "font-size: 0.875em;"],
+];
+
+/* The two clamps that keep a theme from shipping horizontal overflow.
+ * Measured before they were added: --gutter: -10rem widened the page to
+ * 720px at a 400px viewport, and --label-col: 200rem pushed /about/ 2237px
+ * past a 1440px viewport. Both are substring checks on global.css. */
+const CLAMPS = [
+  [
+    "width: min(100% - (2 * max(0px, var(--gutter))), var(--wrap));",
+    "without the max(), a negative --gutter widens .wrap past the viewport: " +
+      "720px at 400px, measured",
+  ],
+  [
+    "grid-template-columns: min(var(--label-col), 40%) minmax(0, 1fr);",
+    "without the min(), a --label-col wider than the row overflows: " +
+      "--label-col: 200rem put /about/ 2237px past a 1440px viewport, measured",
+  ],
+];
+
+/* Tokens that are a length or a ratio. A negative value is a typo in every
+ * one of them; --sans starts with a dash but is not in this list. */
+const NON_NEGATIVE = [...PROSE, ...HEADING, ...MEASURE];
+const BUDGET =
+  "the 73-character fenced-line budget in AGENTS.md is measured at the " +
+  "13px of `.prose pre` and four published posts are written to it, so " +
+  "the code size is not themeable";
+/* Token names that read as an attempt at one. */
+const CODE_TOKEN = /(^|-)(code|pre|mono)(-|$)/;
 
 const DARK_AT = "@media (prefers-color-scheme: dark)";
 // Matches the at-rule however it is spaced, so the error below is about a
@@ -78,6 +117,15 @@ function blockAt(css, from) {
 
 function declaredIn(body) {
   return [...body.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]);
+}
+
+/* Name and value of every declaration in a block. */
+function pairsIn(body) {
+  return body
+    .split(";")
+    .map((d) => d.match(/\s*(--[a-z0-9-]+)\s*:([\s\S]*)/))
+    .filter(Boolean)
+    .map((m) => [m[1], m[2].trim()]);
 }
 
 /* Every `:root` rule in a region: its tokens and its span, selector
@@ -133,6 +181,20 @@ function checkTheme(file) {
   const lightTokens = rootRules(light).flatMap((r) => r.tokens);
   const darkTokens = rootRules(dark.body).flatMap((r) => r.tokens);
 
+  for (const region of [light, dark.body]) {
+    for (const m of region.matchAll(/:root\s*\{([\s\S]*?)\}/g)) {
+      for (const [name, value] of pairsIn(m[1])) {
+        if (NON_NEGATIVE.includes(name) && value.startsWith("-")) {
+          fail(
+            where,
+            `${name}: ${value} is negative, and none of the 12 length ` +
+              "and ratio tokens takes a negative value",
+          );
+        }
+      }
+    }
+  }
+
   const gapLight = missing(THEMEABLE, lightTokens);
   if (gapLight.length) {
     fail(where, `:root is missing ${gapLight.join(", ")}`);
@@ -146,7 +208,9 @@ function checkTheme(file) {
     if (THEMEABLE.includes(t)) continue;
     const hint = STRUCTURAL.includes(t)
       ? "structural, it belongs to global.css"
-      : "not in the contract, see AGENTS.md";
+      : CODE_TOKEN.test(t)
+        ? BUDGET
+        : "not in the contract, see AGENTS.md";
     fail(where, `defines ${t}: ${hint}`);
   }
 
@@ -173,6 +237,16 @@ function checkGlobal() {
   const css = blankComments(raw);
   if (!/^\s*@import\s+"@theme";/m.test(css)) {
     fail(where, 'no `@import "@theme";`: nothing would load a theme');
+  }
+  for (const [sel, decl] of CODE_PINS) {
+    const at = css.indexOf(sel + " {");
+    const block = at === -1 ? null : blockAt(css, at);
+    if (!block || !block.body.includes(decl)) {
+      fail(where, `\`${sel}\` no longer declares \`${decl}\`: ${BUDGET}`);
+    }
+  }
+  for (const [decl, why] of CLAMPS) {
+    if (!css.includes(decl)) fail(where, `no longer declares \`${decl}\`: ${why}`);
   }
   const declared = new Set(declaredIn(css));
   for (const t of missing(STRUCTURAL, [...declared])) {

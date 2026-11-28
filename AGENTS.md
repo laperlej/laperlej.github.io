@@ -65,25 +65,58 @@ ships. `THEME=slab npm run build` ships that file instead. The bundler
 makes the choice, so the client still gets zero JavaScript: there is no
 switcher and no second stylesheet.
 
-**The 22 tokens.** 14 are themeable, 8 are not.
+**The 30 tokens.** 22 are themeable, 8 are not.
 
 ```
 themeable  type     --mono --sans
            colour   --bg --bg-2 --text --muted --rule --rule-strong
                     --accent --accent-text
+           prose    --prose-size --prose-leading --prose-gap
+                    --lead-size
+           heading  --h1-size --h2-size --h3-size
+                    --heading-leading
            measure  --wrap --measure --label-col --gutter
 structural spacing  --s1 --s2 --s3 --s4 --s5 --s6 --s7 --s8
 ```
 
+The prose group is the reading column: `--prose-size` and
+`--prose-leading` are the `body` font size and line height everything
+inherits, `--prose-gap` is the margin between prose blocks
+(`.prose > * + *`), `--lead-size` is `.lead`. `--h1-size` holds the whole
+`clamp(1.5rem, 1.15rem + 1.6vw, 2.125rem)`, so a theme sets its own floor,
+slope and ceiling. Listing rows (`.entry-desc` at 1rem, `.post-entry p` at
+0.9375rem) and the mono chrome (0.8125rem down to 0.6875rem) keep their
+own sizes: they are not the reading column, and a density theme gets its
+screenful from the prose group plus `--measure`.
+
+Two sizes are pinned and must stay that way. `.prose pre` is 0.8125rem,
+13px, because the 73-character fenced-line budget above is measured at
+that size and four published posts are written to it; moving it rewraps
+every fenced block. Inline code is 0.875em of the prose size, 14.875px at
+the default, and has no line budget because `overflow-wrap: anywhere`
+breaks it. `scripts/check-themes.mjs` fails on a code-size token in a
+theme and on a `var()` in either declaration, naming the budget.
+
 The spacing scale is structural because selectors read two steps at once:
 `.band + .band` sets a `--s7` margin against a `--s6` padding and
 `.site-footer` sets `--s8` against `--s4`. A theme owning one step and not
-the ratio breaks the rhythm. `color-scheme: light dark` stays in global.css
-for a simpler reason: every theme ships both schemes, so there is nothing
-to pick. Font sizes and the two breakpoints (34rem, 54rem) are not tokens
-at all, on purpose: the 73-character budget above is measured at the 13px
-`.prose pre` size, and a theme that could change that size would invalidate
-it.
+the ratio breaks the rhythm. `--prose-gap` is themeable because exactly
+one selector reads it. `color-scheme: light dark` stays in global.css for
+a simpler reason: every theme ships both schemes, so there is nothing to
+pick. The two breakpoints (34rem, 54rem) are not tokens at all.
+
+**A theme cannot ship horizontal overflow, because of two clamps.**
+Symptom: `scrollWidth` larger than `clientWidth`, the trap above, from a
+token rather than from content. Measured by overriding each token on the
+built pages: `--gutter: -10rem` made the page 720px wide at a 400px
+viewport, and `--label-col: 200rem` pushed `/about/` 2237px past a 1440px
+viewport. Every other hostile value was already bounded by the `min()` in
+`.wrap` and the `minmax(0, 1fr)` in each grid, including `--measure`,
+`--wrap` and `--prose-size` at 400rem, 400rem and 8rem. The rule:
+`.wrap` reads `max(0px, var(--gutter))` and `.band` reads
+`min(var(--label-col), 40%)`. Both resolve to today's values, 20px and
+120px of the 832px row. `scripts/check-themes.mjs` fails if either clamp
+leaves global.css, and fails a theme that writes a negative length.
 
 **Colours and spacing come from tokens, with one exception.** Symptom: a
 literal in a component renders the same under both schemes, so one of the
@@ -101,9 +134,9 @@ change the values. No registry, no import to edit. The header needs a
 `Theme: <name>` line matching the filename and a one-line `Description:`,
 which `scripts/preview-themes.sh` prints in its index.
 
-A theme defines all 14 themeable tokens in `:root` and all 8 colour tokens
+A theme defines all 22 themeable tokens in `:root` and all 8 colour tokens
 in its `@media (prefers-color-scheme: dark)` block; it may override the
-other 6 there too. It carries no selector but `:root`. CSS cannot fail on a
+other 14 there too. It carries no selector but `:root`. CSS cannot fail on a
 missing token (an undefined `var(--accent)` falls back to the initial value
 and links render black), so `node scripts/check-themes.mjs` fails instead,
 naming every missing one. It runs from `npm run build`, `npm run dev`,

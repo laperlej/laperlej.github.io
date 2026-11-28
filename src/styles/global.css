@@ -13,8 +13,8 @@
  *
  * Values live in a theme, rules live here. `@theme` resolves to
  * src/styles/themes/<THEME>.css through the alias in astro.config.mjs, and
- * THEME defaults to current. A theme owns type, colour, measure and density.
- * See AGENTS.md, "Themes".
+ * THEME defaults to current. A theme owns colour, type, the prose scale,
+ * measure and density. See AGENTS.md, "Themes".
  */
 
 @import "@theme";
@@ -25,7 +25,9 @@
  * margin with a --s6 padding and `.site-footer` pairs --s8 with --s4, so a
  * theme owning one step and not the ratio would break the rhythm.
  * color-scheme is structural for a simpler reason: every theme ships light
- * and dark, so there is nothing to pick.
+ * and dark, so there is nothing to pick. The mono chrome sizes (0.8125rem
+ * down to 0.6875rem) and the code sizes stay literal below; see the comment
+ * above `.prose :not(pre) > code` for why the code sizes cannot move.
  */
 :root {
   --s1: 0.25rem;
@@ -56,8 +58,8 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  font-size: var(--prose-size);
+  line-height: var(--prose-leading);
   font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -95,8 +97,16 @@ canvas {
 
 /* ---------------------------------------------------------------- shell --- */
 
+/*
+ * max() and min() below are not decoration: they are what keeps a theme from
+ * shipping horizontal overflow at 400px. A negative --gutter widened the page
+ * to 720px at a 400px viewport (measured), and a --label-col of 200rem pushed
+ * /about/ 2237px past a 1440px viewport. Clamped, neither can. Both resolve to
+ * today's values: max(0px, 1.25rem) is 20px, min(7.5rem, 40%) is 120px of the
+ * 832px row.
+ */
 .wrap {
-  width: min(100% - (2 * var(--gutter)), var(--wrap));
+  width: min(100% - (2 * max(0px, var(--gutter))), var(--wrap));
   margin-inline: auto;
   min-height: 100dvh;
   display: flex;
@@ -208,21 +218,21 @@ h4 {
   font-family: var(--mono);
   font-weight: 600;
   letter-spacing: -0.02em;
-  line-height: 1.2;
+  line-height: var(--heading-leading);
   margin: 0;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(1.5rem, 1.15rem + 1.6vw, 2.125rem);
+  font-size: var(--h1-size);
 }
 
 h2 {
-  font-size: 1.25rem;
+  font-size: var(--h2-size);
 }
 
 h3 {
-  font-size: 1.0625rem;
+  font-size: var(--h3-size);
 }
 
 p {
@@ -230,7 +240,7 @@ p {
 }
 
 .lead {
-  font-size: 1.1875rem;
+  font-size: var(--lead-size);
   line-height: 1.5;
   max-width: var(--measure);
 }
@@ -279,7 +289,7 @@ p {
 
 @media (min-width: 54rem) {
   .band {
-    grid-template-columns: var(--label-col) minmax(0, 1fr);
+    grid-template-columns: min(var(--label-col), 40%) minmax(0, 1fr);
     gap: var(--s5);
   }
 }
@@ -536,7 +546,7 @@ p {
 .page-head .lead {
   margin-top: var(--s3);
   color: var(--muted);
-  font-size: 1.0625rem;
+  font-size: var(--prose-size);
 }
 
 /* ---------------------------------------------------------------- prose --- */
@@ -547,7 +557,7 @@ p {
 }
 
 .prose > * + * {
-  margin-top: var(--s4);
+  margin-top: var(--prose-gap);
 }
 
 .prose > h2 {
@@ -585,6 +595,15 @@ p {
   margin: var(--s6) 0;
 }
 
+/*
+ * Code size is not themeable, in either rule below. The 73-character
+ * fenced-line budget in AGENTS.md is measured at the 13px of `.prose pre`
+ * and four published posts are written to it, so a theme that moved that
+ * size would rewrap every fenced block. scripts/check-themes.mjs fails on
+ * a var() here and on any code-size token in a theme. Inline code is
+ * 0.875em of the prose size, 14.875px at --prose-size: 1.0625rem; it has
+ * no line budget because `overflow-wrap: anywhere` breaks it.
+ */
 .prose :not(pre) > code {
   font-family: var(--mono);
   font-size: 0.875em;

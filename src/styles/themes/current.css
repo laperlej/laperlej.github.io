@@ -32,6 +32,24 @@
   --accent: #0a6e55;
   --accent-text: #f2f3f4;
 
+  /* Prose scale. --prose-size is the body size everything inherits and
+     --prose-leading its line height; --prose-gap is the space between
+     prose blocks, the one a denser theme shrinks first. Code sizes are
+     absent on purpose: `.prose pre` is pinned at 13px because the
+     73-character fenced-line budget in AGENTS.md is measured there. */
+  --prose-size: 1.0625rem;
+  --prose-leading: 1.6;
+  --prose-gap: 1rem;
+  --lead-size: 1.1875rem;
+
+  /* Headings. --h1-size holds the whole clamp, so a theme sets its own
+     floor, slope and ceiling. --heading-leading is the line height of h1
+     through h4, tight because headings are mono and set in 1 to 3 lines. */
+  --h1-size: clamp(1.5rem, 1.15rem + 1.6vw, 2.125rem);
+  --h2-size: 1.25rem;
+  --h3-size: 1.0625rem;
+  --heading-leading: 1.2;
+
   /* Measure and density. --wrap is the page, --measure is the prose column,
      --label-col is the mono label gutter above 54rem, --gutter is the page
      margin. .wrap uses min(), so no value here can overflow 400px. */
