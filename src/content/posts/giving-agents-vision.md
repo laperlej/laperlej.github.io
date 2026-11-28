@@ -44,7 +44,19 @@ a headless terminal with a daemon, named sessions and JSON output. The useful di
 is that Claude Code runs inside it unmodified, which means a mod becomes testable by
 driving the thing it renders into.
 
-Install it and set up a session:
+Install the CLI from the release assets: aarch64 and x86_64 macOS, the same two for Linux
+(gnu and musl), x86_64 Windows. Skip npm, where `@microsoft/tui-test` is the Node bindings
+and declares no `bin` key, so a global install adds 29 packages and no `tui-test` command.
+
+```sh
+gh release download --repo microsoft/tui-test 0.1.1 \
+  --pattern 'tui-test-aarch64-apple-darwin.tar.gz'   # pick your own target
+tar xzf tui-test-aarch64-apple-darwin.tar.gz         # one 13MB executable, no installer
+install -m 755 tui-test ~/.local/bin/                # any directory on PATH
+tui-test --version                                   # tui-test 0.1.1
+```
+
+Then set up a session:
 
 ```sh
 # a throwaway directory, so an automated session cannot touch anything real

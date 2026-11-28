@@ -165,12 +165,8 @@ a plugin that ignores input.
 
 [`tui-test`](https://github.com/microsoft/tui-test) 0.1.1, released 23 October 2026,
 runs your session and exposes the screen as cells rather than text. Prebuilt binaries, so
-no Rust build:
-
-```sh
-gh release download --repo microsoft/tui-test 0.1.1 \
-  --pattern 'tui-test-aarch64-apple-darwin.tar.gz'
-```
+no Rust build; the download, extract and PATH steps are in
+[the install step of the vision post](/posts/giving-agents-vision/#nothing-in-claude-plugin-eval-looks-at-a-screen).
 
 ```sh
 tui-test run --session tt --cols 90 --rows 20 -- zellij --session test
