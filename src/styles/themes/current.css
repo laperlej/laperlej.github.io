@@ -1,0 +1,55 @@
+/*
+ * Theme: current
+ * Description: cool graphite with one deep teal-green accent, the shipped look.
+ *
+ * Palette intent: a spec sheet, not a brochure. One accent hue and nothing
+ * else: no second hue, no gradient, no warm paper. Light sits on #f2f3f4, a
+ * grey with no yellow in it. Dark sits on #0c0f12 and lifts the accent from
+ * #0a6e55 to #45d6a3, because the light accent reads as near-black on it.
+ *
+ * To add a theme, copy this file to src/styles/themes/<name>.css and change
+ * the values. Keep every token in both blocks: scripts/check-themes.mjs
+ * exits 1 and names the missing ones. See AGENTS.md, "Themes".
+ */
+
+:root {
+  /* Type. Both stacks ship with the OS, so the page makes zero font requests.
+     Mono carries every piece of chrome, sans carries prose only. */
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "DejaVu Sans Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  /* Colour, light. --bg-2 is the code and inline-code fill, one step off
+     --bg. --rule is hairlines, --rule-strong is the 404 digits and the nav
+     separators. --accent-text is what sits on top of --accent. */
+  --bg: #f2f3f4;
+  --bg-2: #e7eaec;
+  --text: #15191d;
+  --muted: #566069;
+  --rule: #d2d7db;
+  --rule-strong: #b6bdc3;
+  --accent: #0a6e55;
+  --accent-text: #f2f3f4;
+
+  /* Measure and density. --wrap is the page, --measure is the prose column,
+     --label-col is the mono label gutter above 54rem, --gutter is the page
+     margin. .wrap uses min(), so no value here can overflow 400px. */
+  --wrap: 52rem;
+  --measure: 38rem;
+  --label-col: 7.5rem;
+  --gutter: 1.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0f12;
+    --bg-2: #14181d;
+    --text: #e3e7ea;
+    --muted: #8e99a3;
+    --rule: #1e242a;
+    --rule-strong: #2d353d;
+    --accent: #45d6a3;
+    --accent-text: #0c0f12;
+  }
+}

@@ -5,36 +5,29 @@
  *   - Monospace carries every piece of chrome (name, nav, headings, labels,
  *     counts, code). A humanist sans carries prose only. No webfonts: both
  *     stacks are already on the device, so the page needs zero font requests.
- *   - Cool graphite ground with one accent, a deep teal-green. No warm paper,
- *     no second hue, no gradient.
  *   - Structure is hairline rules and a left label column, the way a man page
  *     or a `--help` listing is structured. border-radius is 0 everywhere and
  *     there are no shadows, so nothing reads as a card.
  *   - Light and dark both come from prefers-color-scheme. No toggle, because a
  *     toggle costs JavaScript and this site ships none.
+ *
+ * Values live in a theme, rules live here. `@theme` resolves to
+ * src/styles/themes/<THEME>.css through the alias in astro.config.mjs, and
+ * THEME defaults to current. A theme owns type, colour, measure and density.
+ * See AGENTS.md, "Themes".
  */
 
+@import "@theme";
+
+/*
+ * Structural tokens: not themeable. The eight-step spacing scale is one
+ * sequence that paired selectors read together. `.band + .band` pairs a --s7
+ * margin with a --s6 padding and `.site-footer` pairs --s8 with --s4, so a
+ * theme owning one step and not the ratio would break the rhythm.
+ * color-scheme is structural for a simpler reason: every theme ships light
+ * and dark, so there is nothing to pick.
+ */
 :root {
-  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
-    "DejaVu Sans Mono", monospace;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-
-  /* Light. #f2f3f4 is a cool grey: no yellow in it, so it is not paper. */
-  --bg: #f2f3f4;
-  --bg-2: #e7eaec;
-  --text: #15191d;
-  --muted: #566069;
-  --rule: #d2d7db;
-  --rule-strong: #b6bdc3;
-  --accent: #0a6e55;
-  --accent-text: #f2f3f4;
-
-  --wrap: 52rem;
-  --measure: 38rem;
-  --label-col: 7.5rem;
-  --gutter: 1.25rem;
-
   --s1: 0.25rem;
   --s2: 0.5rem;
   --s3: 0.75rem;
@@ -45,19 +38,6 @@
   --s8: 4.5rem;
 
   color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0c0f12;
-    --bg-2: #14181d;
-    --text: #e3e7ea;
-    --muted: #8e99a3;
-    --rule: #1e242a;
-    --rule-strong: #2d353d;
-    --accent: #45d6a3;
-    --accent-text: #0c0f12;
-  }
 }
 
 *,

@@ -43,8 +43,15 @@ jobs:
           # page ships stale numbers. The automatic token raises the limit to
           # 1000 requests/hour for this repository.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Check CNAME, icons, feed and sitemap survived the build
+      - name: Check themes, CNAME, icons, feed and sitemap
         run: |
+          # Every theme defines the full token set. CSS falls back to the
+          # initial value for a missing custom property instead of failing,
+          # so a half-written theme would ship black links and look like a
+          # design choice. scripts/check-themes.mjs exits 1 and names the
+          # token. It also runs from npm run build; it is repeated here so
+          # the step that asserts the output asserts the input too.
+          node scripts/check-themes.mjs
           for f in CNAME favicon.ico favicon-16x16.png favicon-32x32.png \
                    apple-touch-icon.png android-chrome-192x192.png \
                    android-chrome-512x512.png site.webmanifest \

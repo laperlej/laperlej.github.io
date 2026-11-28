@@ -1,8 +1,24 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { copyFile, mkdir, readdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
 const POSTS_DIR = new URL("./src/content/posts/", import.meta.url);
+
+/**
+ * Build-time theme selection. `@import "@theme"` at the top of
+ * src/styles/global.css resolves to src/styles/themes/<THEME>.css, so
+ * `THEME=slate npm run build` ships that file's tokens and nothing else
+ * changes. The default is current, the look the site ships today. An alias
+ * means there is no generated active.css to go stale and nothing to ignore
+ * in git. `npm run build` and `npm run dev` both run
+ * scripts/check-themes.mjs first, which exits 1 on an unknown name or a
+ * theme missing a token.
+ */
+const THEME = process.env.THEME || "current";
+const THEME_FILE = fileURLToPath(
+  new URL(`./src/styles/themes/${THEME}.css`, import.meta.url),
+);
 
 /**
  * Copies the markdown sources verbatim into the build output, so every post is
@@ -33,6 +49,9 @@ export default defineConfig({
   // /posts/, /posts/<slug>/, /work/) and never sees 404.html or rss.xml, so
   // there is nothing to exclude. public/robots.txt points at sitemap-index.xml.
   integrations: [sitemap(), rawMarkdown()],
+  vite: {
+    resolve: { alias: { "@theme": THEME_FILE } },
+  },
   markdown: {
     shikiConfig: {
       themes: { light: "github-light", dark: "github-dark" },

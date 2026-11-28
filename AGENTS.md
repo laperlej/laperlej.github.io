@@ -54,6 +54,67 @@ and the shortening cannot change what it runs; a backslash continuation is safe,
 including inside a double-quoted string (verified in sh, bash and zsh). Check
 with `awk 'length($0)>73'` over the post, then look at the block in a browser.
 
+## Themes
+
+`src/styles/global.css` holds every selector and no value a theme should
+own. The values are one file per theme in `src/styles/themes/`, and the
+`@import "@theme"` on line 20 of global.css resolves to
+`src/styles/themes/<THEME>.css` through the Vite alias in
+`astro.config.mjs:53`. `THEME` defaults to `current`, the look the site
+ships. `THEME=slab npm run build` ships that file instead. The bundler
+makes the choice, so the client still gets zero JavaScript: there is no
+switcher and no second stylesheet.
+
+**The 22 tokens.** 14 are themeable, 8 are not.
+
+```
+themeable  type     --mono --sans
+           colour   --bg --bg-2 --text --muted --rule --rule-strong
+                    --accent --accent-text
+           measure  --wrap --measure --label-col --gutter
+structural spacing  --s1 --s2 --s3 --s4 --s5 --s6 --s7 --s8
+```
+
+The spacing scale is structural because selectors read two steps at once:
+`.band + .band` sets a `--s7` margin against a `--s6` padding and
+`.site-footer` sets `--s8` against `--s4`. A theme owning one step and not
+the ratio breaks the rhythm. `color-scheme: light dark` stays in global.css
+for a simpler reason: every theme ships both schemes, so there is nothing
+to pick. Font sizes and the two breakpoints (34rem, 54rem) are not tokens
+at all, on purpose: the 73-character budget above is measured at the 13px
+`.prose pre` size, and a theme that could change that size would invalidate
+it.
+
+**Colours and spacing come from tokens, with one exception.** Symptom: a
+literal in a component renders the same under both schemes, so one of the
+two ships the wrong swatch. Measured: outside `src/styles/themes/`, `src/`
+holds exactly 2 colour literals, both `<meta name="theme-color">` in
+`src/layouts/Base.astro:54-55`. That is the exception and it is forced: a
+meta `content` attribute cannot hold a `var()`. The two values are the
+`--bg` of light and dark, so a theme that changes `--bg` must change them
+too. `scripts/check-themes.mjs` fails the build on any other literal in
+`src/**/*.{css,astro,ts}`.
+
+**Adding a theme** is one file and nothing else: copy
+`src/styles/themes/current.css` to `src/styles/themes/<name>.css` and
+change the values. No registry, no import to edit. The header needs a
+`Theme: <name>` line matching the filename and a one-line `Description:`,
+which `scripts/preview-themes.sh` prints in its index.
+
+A theme defines all 14 themeable tokens in `:root` and all 8 colour tokens
+in its `@media (prefers-color-scheme: dark)` block; it may override the
+other 6 there too. It carries no selector but `:root`. CSS cannot fail on a
+missing token (an undefined `var(--accent)` falls back to the initial value
+and links render black), so `node scripts/check-themes.mjs` fails instead,
+naming every missing one. It runs from `npm run build`, `npm run dev`,
+`scripts/preview-themes.sh` and the workflow's check step.
+
+**Comparing themes.** `bash scripts/preview-themes.sh [name ...]` builds
+each theme into `.preview/<name>/` and serves it on its own port from 4321,
+with an index on 4320. One port per theme, not one base path: each build is
+served at `/` with the absolute URLs production uses, so nothing is
+rewritten for the preview.
+
 ## Do not break
 
 - `public/CNAME` must contain exactly `jonathanlaperle.com` and must survive to
@@ -87,7 +148,8 @@ with `awk 'length($0)>73'` over the post, then look at the block in a browser.
 ## Where things are
 
 - `src/layouts/Base.astro`: the only layout. Head, metadata, social card tags.
-- `src/styles/global.css`: all the CSS, light and dark palettes included.
+- `src/styles/global.css`: every selector, no palette. See Themes above.
+- `src/styles/themes/<name>.css`: one palette per file, light and dark.
 - `src/pages/rss.xml.ts`: the feed, full post content via the container API.
 - `src/components/projects.ts`: the project list, plus star counts fetched from
   api.github.com during the build. On failure it falls back to `fallbackStars`

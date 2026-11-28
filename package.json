@@ -6,10 +6,12 @@
   "description": "jonathanlaperle.com",
   "license": "ISC",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "node scripts/check-themes.mjs && astro dev",
+    "build": "node scripts/check-themes.mjs && astro build",
     "preview": "astro preview",
-    "sync": "astro sync"
+    "sync": "astro sync",
+    "check:themes": "node scripts/check-themes.mjs",
+    "themes": "bash scripts/preview-themes.sh"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",

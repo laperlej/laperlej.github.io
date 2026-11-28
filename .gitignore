@@ -3,6 +3,9 @@
 dist/
 node_modules/
 
+# scripts/preview-themes.sh output, one build per theme
+.preview/
+
 # env
 .env
 .env.production
