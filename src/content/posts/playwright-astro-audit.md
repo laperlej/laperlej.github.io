@@ -61,7 +61,9 @@ Before the browser, curl. Status codes and content types need no DOM.
 ```sh
 for p in / /posts/hello-world/ /no-such-page /posts/hello-world.md; do
   printf '%-24s ' "$p"
-  curl -sS -o /dev/null -w 'status=%{http_code}  type=%{content_type}\n' "http://localhost:4321$p"
+  curl -sS -o /dev/null \
+    -w 'status=%{http_code}  type=%{content_type}\n' \
+    "http://localhost:4321$p"
 done
 ```
 
@@ -101,7 +103,7 @@ Now the browser. With the
     - listitem:
       - link "Hello world": /url: /posts/hello-world/
       - time: Nov 26, 2026
-      - paragraph: Placeholder post. Delete this file once the first real post lands.
+      - paragraph: Placeholder post. Delete this file once ...
 - contentinfo:
   - paragraph: jonathanlaperle.com
 ```
@@ -126,14 +128,18 @@ Dark theme, with `browser_emulate_media` set to `colorScheme: dark`:
 
 ```js
 () => ({
-  scheme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+  scheme: matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light',
   bodyBg: getComputedStyle(document.body).backgroundColor,
   preBg: getComputedStyle(document.querySelector('pre')).backgroundColor,
 })
 ```
 
 ```json
-{"scheme": "dark", "bodyBg": "rgb(22, 22, 22)", "preBg": "rgb(36, 41, 46)"}
+{"scheme": "dark",
+ "bodyBg": "rgb(22, 22, 22)",
+ "preBg": "rgb(36, 41, 46)"}
 ```
 
 `#161616` for the page and `#24292e` for the code block, which is Shiki's github-dark
@@ -149,14 +155,23 @@ wide it is, then name the elements sticking out:
   const offenders = [...document.querySelectorAll('body *')]
     .map(el => [el, el.getBoundingClientRect()])
     .filter(([, r]) => r.right > de.clientWidth + 0.5)
-    .map(([el, r]) => ({ tag: el.tagName, right: Math.round(r.right), text: el.textContent.slice(0, 40) }));
-  return { viewport: de.clientWidth, scrollWidth: de.scrollWidth, offenders };
+    .map(([el, r]) => ({
+      tag: el.tagName,
+      right: Math.round(r.right),
+      text: el.textContent.slice(0, 40),
+    }));
+  return {
+    viewport: de.clientWidth,
+    scrollWidth: de.scrollWidth,
+    offenders,
+  };
 }
 ```
 
 ```json
 {"viewport": 400, "scrollWidth": 935,
- "offenders": [{"tag": "CODE", "right": 935, "text": "https://raw.githubusercontent.com/lape"}]}
+ "offenders": [{"tag": "CODE", "right": 935,
+                "text": "https://raw.githubusercontent.com/lape"}]}
 ```
 
 535 pixels of horizontal scroll on the post page, from one inline `<code>` holding a long

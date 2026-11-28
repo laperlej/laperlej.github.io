@@ -41,8 +41,10 @@ plain text and it replays. To get a video, open a throwaway session and write th
 recorded bytes back into it on their original timings while a second recording runs:
 
 ```python
-ev = [json.loads(l) for l in open(CAST) if l.strip()][1:]   # skip the header line
-tt("record", "start", out, "--fps", fps, "--speed", speed, "--zoom", zoom)
+# [1:] skips the header line
+ev = [json.loads(l) for l in open(CAST) if l.strip()][1:]
+tt("record", "start", out,
+   "--fps", fps, "--speed", speed, "--zoom", zoom)
 start = time.time()
 for t, data in groups:
     time.sleep(max(0, start + t - time.time()))
@@ -75,7 +77,8 @@ while time.time() - start < 90:
     if pat.search(t):
         seen = True
     elif seen:
-        break          # subject appeared and left; stop
+        # subject appeared and left; stop
+        break
     time.sleep(1.2)
 ```
 
@@ -173,8 +176,10 @@ const ctx = await browser.newContext({
   recordVideo: { dir: 'videos/', size: { width: 1280, height: 720 } },
 });
 const page = await ctx.newPage();
-const video = page.video();        // capture the handle before closing
-await ctx.close();                 // the file is finalized here
+// capture the handle before closing
+const video = page.video();
+// the file is finalized here
+await ctx.close();
 console.log(await video.path());
 ```
 
@@ -195,7 +200,8 @@ For an iOS simulator, `simctl` records directly, and the MCP wrappers I have for
 (`record_video`, `stop_recording`, `screenshot`) call exactly this:
 
 ```sh
-xcrun simctl io <udid> recordVideo --codec h264 --mask black --force out.mp4
+xcrun simctl io <udid> recordVideo \
+  --codec h264 --mask black --force out.mp4
 ```
 
 It runs until interrupted; stop it with SIGINT, not SIGKILL, or the container is never
@@ -205,8 +211,9 @@ at 1206x2622, H.264, yuv420p, and a variable frame rate that ffprobe reports as 
 so re-encode before uploading:
 
 ```sh
-ffmpeg -i out.mp4 -vf "fps=30,scale=-2:1600" -c:v libx264 -pix_fmt yuv420p \
-  -crf 23 -movflags +faststart post.mp4
+ffmpeg -i out.mp4 -vf "fps=30,scale=-2:1600" \
+  -c:v libx264 -pix_fmt yuv420p -crf 23 \
+  -movflags +faststart post.mp4
 ```
 
 4,627,137 bytes to 273,450. `scale=-2:1600` keeps the aspect ratio and forces an even

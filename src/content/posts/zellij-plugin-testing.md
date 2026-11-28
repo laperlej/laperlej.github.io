@@ -196,8 +196,12 @@ node lives in a vector called `quick_find`, filled during render
 ([`src/sessiontree.rs:204` at v0.4.2](https://github.com/laperlej/zellij-choose-tree/blob/v0.4.2/src/sessiontree.rs#L204-L208)):
 
 ```rust
-for (i, node) in self.nodes.iter().enumerate().filter(|(_, node)| node.borrow().is_shown()) {
-    let text = node.borrow().render(keybind_generator.next(), i == self.cursor as usize);
+for (i, node) in self.nodes.iter().enumerate()
+    .filter(|(_, node)| node.borrow().is_shown())
+{
+    let text = node
+        .borrow()
+        .render(keybind_generator.next(), i == self.cursor as usize);
     lines.push(text);
     self.quick_find.push(i);
 }

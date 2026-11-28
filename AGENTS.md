@@ -10,7 +10,10 @@ https://github.com/laperlej/skills (`claude plugin marketplace add
 laperlej/skills`). Run it on the post file before committing. This is a
 requirement, not a suggestion: an unreviewed post does not get committed.
 
-## Two traps that have each bitten three separate agents
+## Three traps
+
+The first two have each bitten three separate agents; the third shipped live in
+all four posts.
 
 **Whitespace between elements on separate template lines is removed.** Astro
 strips it, so
@@ -31,6 +34,25 @@ because the attribute value is escaped again when `Base.astro` writes it into
 `<title>`: `dist/404.html` carried `<title>404 &amp;middot; ...</title>`. Use the
 character itself or the JS escape, as the five pages passing `·` to `Base` now
 do. Entities in element text (`&larr;` in a link) are fine; attributes break.
+
+**Fenced code lines over 73 characters wrap instead of scrolling.**
+`shikiConfig.wrap: true` in `astro.config.mjs:39` writes
+`white-space: pre-wrap; word-wrap: break-word` inline on every `pre`, so the
+`overflow-x: auto` in `.prose pre` never scrolls and a long line folds. The
+budget is 73 characters: 13px monospace, 7.83px per character, in the 574px
+content box of a 606px block. Measured by growing a line of `x` inside a real
+`pre` at a 1440px viewport until `Range.getClientRects()` returned two boxes; 74
+wraps. The same measurement at a 400px viewport gives 41 characters.
+
+The rule is 73 characters or fewer per fenced line, and no trailing comment in
+an alignment column. `install -m 755 tui-test ~/.local/bin/` padded to a
+`# any directory on PATH` at column 54 was 76 characters and shipped with `PATH`
+alone on the next line at the left margin. No alignment column survives, because
+no command fits 41 characters on a phone, so the comment goes on its own line
+above the command it describes. Shorten a line only when it is a genuine command
+and the shortening cannot change what it runs; a backslash continuation is safe,
+including inside a double-quoted string (verified in sh, bash and zsh). Check
+with `awk 'length($0)>73'` over the post, then look at the block in a browser.
 
 ## Do not break
 

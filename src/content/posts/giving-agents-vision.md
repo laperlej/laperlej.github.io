@@ -49,20 +49,26 @@ Install the CLI from the release assets: aarch64 and x86_64 macOS, the same two 
 and declares no `bin` key, so a global install adds 29 packages and no `tui-test` command.
 
 ```sh
+# pick your own target from the release assets
 gh release download --repo microsoft/tui-test 0.1.1 \
-  --pattern 'tui-test-aarch64-apple-darwin.tar.gz'   # pick your own target
-tar xzf tui-test-aarch64-apple-darwin.tar.gz         # one 13MB executable, no installer
-install -m 755 tui-test ~/.local/bin/                # any directory on PATH
-tui-test --version                                   # tui-test 0.1.1
+  --pattern 'tui-test-aarch64-apple-darwin.tar.gz'
+# one 13MB executable, no installer
+tar xzf tui-test-aarch64-apple-darwin.tar.gz
+# any directory on PATH
+install -m 755 tui-test ~/.local/bin/
+tui-test --version
+# tui-test 0.1.1
 ```
 
 Then set up a session:
 
 ```sh
-# a throwaway directory, so an automated session cannot touch anything real
+# a throwaway directory, so an automated session
+# cannot touch anything real
 mkdir -p /tmp/sandbox && cd /tmp/sandbox && git init -q
 
-tui-test run --session demo --cols 110 --rows 30 --cwd /tmp/sandbox -- claude
+tui-test run --session demo --cols 110 --rows 30 \
+  --cwd /tmp/sandbox -- claude
 ```
 
 Claude Code opens with a trust prompt on a new directory. Clear it the way a person
@@ -80,16 +86,20 @@ application is broken.
 Now drive it:
 
 ```sh
-tui-test type --session demo "Spawn three subagents in parallel, each reporting one fact about Rust lifetimes."
+tui-test type --session demo "Spawn three subagents in parallel, \
+each reporting one fact about Rust lifetimes."
 tui-test key press --session demo enter
 ```
 
 And read it back:
 
 ```sh
-tui-test text --session demo          # plain text
-tui-test screenshot --session demo out.png   # a PNG you can open
-tui-test cells --session demo --json 2 27 60 1   # per-cell attributes
+# plain text
+tui-test text --session demo
+# a PNG you can open
+tui-test screenshot --session demo out.png
+# per-cell attributes
+tui-test cells --session demo --json 2 27 60 1
 ```
 
 That last one is the important one, and the next section is about why.
@@ -143,9 +153,13 @@ disappears. Mine did. For an hour.
 ```sh
 # press something that must change the screen; bail if it did not
 before=$(tui-test text --session demo)
-tui-test key press --session demo l          # expands a node in this app
+# l expands a node in this app
+tui-test key press --session demo l
 after=$(tui-test text --session demo)
-[ "$before" != "$after" ] || { echo "input is not reaching the app"; exit 1; }
+[ "$before" != "$after" ] || {
+  echo "input is not reaching the app"
+  exit 1
+}
 ```
 
 ## Timing, and why fixed delays lie
