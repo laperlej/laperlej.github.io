@@ -20,15 +20,27 @@
  *   4. global.css defines the 8 structural tokens and no themeable one,
  *      still pins both code font sizes as literals, and still carries the
  *      two clamps that bound --gutter and --label-col.
- *   5. No colour literal anywhere in src/ outside a theme file, except
- *      the two <meta name="theme-color"> tags in src/layouts/Base.astro,
- *      whose content attribute cannot hold a var().
- *   6. THEME names a file that exists, when THEME is set.
+ *   5. No colour literal anywhere in src/, theme files apart. The two
+ *      <meta name="theme-color"> tags in src/layouts/Base.astro used to
+ *      be the exception, because a content attribute cannot hold a
+ *      var(); they now read the active theme's --bg through
+ *      src/lib/theme-bg.mjs, so the exemption is gone and a literal put
+ *      back there fails here.
+ *   6. src/lib/theme-bg.mjs extracts a light and a dark --bg from every
+ *      theme file, the pair those two metas carry. A theme that breaks
+ *      the parse fails here instead of failing the build at render, or
+ *      worse, shipping another theme's chrome colour.
+ *   7. THEME names a file that exists, when THEME is set.
  */
 
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, basename } from "node:path";
+import {
+  backgroundsFrom,
+  blankComments,
+  blockAt,
+} from "../src/lib/theme-bg.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const THEMES_DIR = join(ROOT, "src/styles/themes");
@@ -95,25 +107,9 @@ const DARK_RE = /@media[^{]*\(\s*prefers-color-scheme\s*:\s*dark\s*\)[^{]*(?=\{)
 const errors = [];
 const fail = (where, msg) => errors.push(`${where}: ${msg}`);
 
-/* Replaces every comment with the same number of characters, so byte
- * offsets still line up with the original file. */
-function blankComments(css) {
-  return css.replace(/\/\*[\s\S]*?\*\//g, (m) => " ".repeat(m.length));
-}
-
-/* Body of the block whose opening brace follows `from`, brace-matched. */
-function blockAt(css, from) {
-  const open = css.indexOf("{", from);
-  if (open === -1) return null;
-  let depth = 0;
-  for (let i = open; i < css.length; i++) {
-    if (css[i] === "{") depth++;
-    else if (css[i] === "}" && --depth === 0) {
-      return { body: css.slice(open + 1, i), start: open, end: i };
-    }
-  }
-  return null;
-}
+/* blankComments and blockAt come from src/lib/theme-bg.mjs, the module the
+ * build reads the two <meta name="theme-color"> values with, so the check
+ * and the build parse a theme file the same way. */
 
 function declaredIn(body) {
   return [...body.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]);
@@ -229,6 +225,19 @@ function checkTheme(file) {
       );
     }
   }
+
+  /* The two <meta name="theme-color"> tags in src/layouts/Base.astro are
+   * this file's light and dark --bg, extracted at build time by
+   * src/lib/theme-bg.mjs. Asserted here because the alternative to a
+   * strict parse is a default, and a default is how every theme but
+   * current shipped current's chrome colour. */
+  try {
+    backgroundsFrom(raw, where);
+  } catch (e) {
+    /* The message already opens with this file's path and names the
+     * block, so it is reported as it is thrown. */
+    errors.push(e.message);
+  }
 }
 
 function checkGlobal() {
@@ -258,7 +267,14 @@ function checkGlobal() {
 }
 
 /* Colour literals. &#9733; is a decimal HTML entity, not a colour, so the
- * match needs a non-& character before the #. */
+ * match needs a non-& character before the #.
+ *
+ * There is no exemption left. The two <meta name="theme-color"> tags in
+ * src/layouts/Base.astro were the one place a literal was forced, since a
+ * content attribute cannot hold a var(); they now read the active theme's
+ * --bg through src/lib/theme-bg.mjs, so src/ outside src/styles/themes/
+ * holds zero colour literals and a hex written back into either tag, or
+ * into any other line of a component, fails here. */
 function checkLiterals() {
   const skip = new Set(["content", "styles/themes"]);
   const walk = (dir, rel = "") => {
@@ -270,7 +286,6 @@ function checkLiterals() {
         const lines = readFileSync(join(dir, e.name), "utf8").split("\n");
         lines.forEach((line, i) => {
           if (!/(^|[^&])#[0-9a-fA-F]{3,8}\b/.test(line)) return;
-          if (/<meta name="theme-color"/.test(line)) return;
           fail(`src/${next}:${i + 1}`, `colour literal outside a theme: ${line.trim()}`);
         });
       }

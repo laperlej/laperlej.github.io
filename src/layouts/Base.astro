@@ -1,8 +1,10 @@
 ---
 import "../styles/global.css";
+import themeCss from "@theme-raw";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import { CARD_HEIGHT, CARD_WIDTH, DEFAULT_CARD } from "../components/og.ts";
+import { activeTheme, backgroundsFrom } from "../lib/theme-bg.mjs";
 
 interface Props {
   title: string;
@@ -41,6 +43,19 @@ const canonical =
 
 const cardUrl = new URL(image, Astro.site).href;
 const cardAlt = `${title}, on jonathanlaperle.com`;
+
+/**
+ * Mobile browser chrome. A meta content attribute cannot hold a var(), so
+ * the two colours are literals in the HTML; they are the --bg of the
+ * active theme's :root and dark block, extracted from the theme file this
+ * build imports. Hardcoding them painted every theme's chrome in the
+ * --bg pair of current.css. A theme missing either one throws in
+ * src/lib/theme-bg.mjs and the build stops.
+ */
+const themeBg = backgroundsFrom(
+  themeCss,
+  `src/styles/themes/${activeTheme()}.css`,
+);
 ---
 
 <!doctype html>
@@ -51,8 +66,8 @@ const cardAlt = `${title}, on jonathanlaperle.com`;
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {canonical && <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#f2f3f4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c0f12" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content={themeBg.light} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={themeBg.dark} media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Jonathan Laperle" />
     <meta property="og:title" content={title} />

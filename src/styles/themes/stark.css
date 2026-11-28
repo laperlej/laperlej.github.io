@@ -1,0 +1,89 @@
+/*
+ * Theme: stark
+ * Description: near-black on near-white, near-black rules, a 46px h1 and one red accent.
+ *
+ * Palette intent: a broadsheet front page, not a spec sheet. Contrast comes
+ * from value and scale, so the structural split stays: mono chrome, sans
+ * prose. Light is #0e0e0e on #fbfbfb, 18.66:1, both pulled one step off pure
+ * so a 1000-word post has no #fff glare. Dark is #f4f4f4 on #070707, 18.31:1.
+ * --rule carries most of the difference: #2e2e2e at 13.12:1 against the
+ * current theme's #d2d7db at 1.3:1, so every hairline reads as a drawn line.
+ * Dark holds its rules at 6.23:1 rather than matching 13:1, because a
+ * near-white hairline on near-black halates at 1px.
+ *
+ * One red accent, not pure monochrome: #cc0000 light at 5.69:1 and #ff4a3d
+ * dark at 6.04:1. Monochrome would have left the nav hover, the
+ * aria-current marker and the blockquote border reading as value shifts
+ * against rules already at 13:1, with nothing left to shift against. Red
+ * also stays a single hue, so nothing competes with the greys.
+ *
+ * To add a theme, copy this file to src/styles/themes/<name>.css and change
+ * the values. Keep every token in both blocks: scripts/check-themes.mjs
+ * exits 1 and names the missing ones. See AGENTS.md, "Themes".
+ */
+
+:root {
+  /* Type. Both stacks ship with the OS, so the page makes zero font requests.
+     Mono carries every piece of chrome, sans carries prose only. The split is
+     the structure here: a 46px mono h1 over 18px sans prose. */
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "DejaVu Sans Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  /* Colour, light. --bg-2 is the code and inline-code fill, a step off --bg
+     deep enough to box a code block without a second border. --rule is
+     hairlines, --rule-strong is the 404 digits and the nav separators, both
+     near-black. --accent-text is what sits on top of --accent. */
+  --bg: #fbfbfb;
+  --bg-2: #ececec;
+  --text: #0e0e0e;
+  --muted: #4f4f4f;
+  --rule: #2e2e2e;
+  --rule-strong: #0e0e0e;
+  --accent: #cc0000;
+  --accent-text: #fbfbfb;
+
+  /* Prose scale. --prose-size is the body size everything inherits and
+     --prose-leading its line height; --prose-gap is the space between
+     prose blocks, opened to 20px because 18px prose at 1.6 sets a 28.8px
+     line and a 16px gap stops reading as a paragraph break. Code sizes are
+     absent on purpose: `.prose pre` is pinned at 13px because the
+     73-character fenced-line budget in AGENTS.md is measured there. */
+  --prose-size: 1.125rem;
+  --prose-leading: 1.6;
+  --prose-gap: 1.25rem;
+  --lead-size: 1.375rem;
+
+  /* Headings. --h1-size holds the whole clamp: a 32px floor, a 2.9vw slope
+     and a 46px ceiling reached at a 841px viewport, against the current
+     theme's 24px to 34px. --heading-leading is 1.1 so a title that wraps to
+     three lines stays one block. */
+  --h1-size: clamp(2rem, 1.35rem + 2.9vw, 2.875rem);
+  --h2-size: 1.5rem;
+  --h3-size: 1.1875rem;
+  --heading-leading: 1.1;
+
+  /* Measure and density. --wrap is the page, --measure is the prose column,
+     --label-col is the mono label gutter above 54rem, --gutter is the page
+     margin. --measure is 36rem, 576px, which holds 18px prose to about 68
+     characters a line. .wrap uses min(), so no value here can overflow
+     400px. */
+  --wrap: 52rem;
+  --measure: 36rem;
+  --label-col: 7.5rem;
+  --gutter: 1.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #070707;
+    --bg-2: #161616;
+    --text: #f4f4f4;
+    --muted: #a8a8a8;
+    --rule: #8f8f8f;
+    --rule-strong: #d8d8d8;
+    --accent: #ff4a3d;
+    --accent-text: #070707;
+  }
+}

@@ -1,0 +1,100 @@
+/*
+ * Theme: muted
+ * Description: warm paper and clay, softened contrast for reading a long post.
+ *
+ * Palette intent: warm, committed. Every colour carries yellow-red; there is
+ * no grey with blue in it anywhere in the file. Light sits on #f4f1ea, dark
+ * on #1c1a18, and neither end touches pure white or pure black. Contrast is
+ * cut on purpose and measured, not guessed: text on background is 8.68:1
+ * light and 9.92:1 dark, against 15.90:1 and 15.45:1 in current.css. The
+ * floor is 4.5:1 for --text and for --muted, which carries real prose in
+ * .lead and .entry-desc, and 3:1 for --accent.
+ *
+ * The accent is clay, #7c4432 light and #c99a82 dark: 6.82:1 and 6.96:1 on
+ * --bg, which puts it 1.86 and 2.96 of ratio away from --text. CIE76 dE
+ * between accent and text is 29.1 light and 22.2 dark, against 46.8 and
+ * 53.9 for the teal of current.css: half the separation, still ten times
+ * the 2.3 that is one just-noticeable difference. A prose link is set
+ * apart by hue, and the 1px underline in `.prose a` does the finding.
+ *
+ * Rhythm over density: --prose-size 18px, --prose-leading 1.75, --prose-gap
+ * 1.5rem, and 38rem of --measure holding a 72-character median line at
+ * 1440px, against 75 for the 17px of current.css in the same 608px column.
+ * Bigger type, shorter line. Mono still carries the chrome and sans the
+ * prose, the structural split current.css ships.
+ *
+ * To add a theme, copy src/styles/themes/current.css to
+ * src/styles/themes/<name>.css and change the values. Keep every token in
+ * both blocks: scripts/check-themes.mjs exits 1 and names the missing ones.
+ * See AGENTS.md, "Themes".
+ */
+
+:root {
+  /* Type. Both stacks ship with the OS, so the page makes zero font requests.
+     Mono carries every piece of chrome, sans carries prose only. */
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "DejaVu Sans Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  /* Colour, light. Ratios against --bg: --text 8.68:1, --muted 5.32:1,
+     --accent 6.82:1, and --accent-text on --accent 6.82:1. The accent on
+     --bg-2, the inline-code fill, is 6.07:1. --rule is hairlines,
+     --rule-strong is the 404 digits and the nav separators. */
+  --bg: #f4f1ea;
+  --bg-2: #e9e4da;
+  --text: #474340;
+  --muted: #6a6257;
+  --rule: #ddd6c9;
+  --rule-strong: #c2baab;
+  --accent: #7c4432;
+  --accent-text: #f4f1ea;
+
+  /* Prose scale. --prose-size is the body size everything inherits and
+     --prose-leading its line height; --prose-gap is the space between
+     prose blocks, the one a denser theme shrinks first. 18px at 1.75 and a
+     1.5rem gap is the whole point of this theme: a paragraph is a block of
+     air, not a wall. Code sizes are absent on purpose: `.prose pre` is
+     pinned at 13px because the 73-character fenced-line budget in AGENTS.md
+     is measured there. */
+  --prose-size: 1.125rem;
+  --prose-leading: 1.75;
+  --prose-gap: 1.5rem;
+  --lead-size: 1.25rem;
+
+  /* Headings. --h1-size holds the whole clamp, so a theme sets its own
+     floor, slope and ceiling; the ceiling is 2rem here, one step under
+     current.css, so the title does not shout over the first paragraph.
+     --heading-leading is the line height of h1 through h4. */
+  --h1-size: clamp(1.5rem, 1.2rem + 1.4vw, 2rem);
+  --h2-size: 1.25rem;
+  --h3-size: 1.0625rem;
+  --heading-leading: 1.3;
+
+  /* Measure and density. --wrap is the page, --measure is the prose column,
+     --label-col is the mono label gutter above 54rem, --gutter is the page
+     margin. 38rem of prose is 608px, a 72-character median line at 18px,
+     counted character by character over the 71 full lines of
+     /posts/giving-agents-vision/; it fits the 720px prose column a 54rem
+     --wrap leaves beside a 7.5rem label. .wrap uses min(), so no value
+     here can overflow 400px. */
+  --wrap: 54rem;
+  --measure: 38rem;
+  --label-col: 7.5rem;
+  --gutter: 1.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Ratios against --bg: --text 9.92:1, --muted 6.03:1, --accent 6.96:1,
+       --accent-text on --accent 6.96:1, accent on --bg-2 6.35:1. */
+    --bg: #1c1a18;
+    --bg-2: #25221f;
+    --text: #cac3b8;
+    --muted: #a0978b;
+    --rule: #2e2a26;
+    --rule-strong: #403a34;
+    --accent: #c99a82;
+    --accent-text: #1c1a18;
+  }
+}

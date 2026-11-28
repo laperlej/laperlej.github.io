@@ -118,15 +118,27 @@ viewport. Every other hostile value was already bounded by the `min()` in
 120px of the 832px row. `scripts/check-themes.mjs` fails if either clamp
 leaves global.css, and fails a theme that writes a negative length.
 
-**Colours and spacing come from tokens, with one exception.** Symptom: a
-literal in a component renders the same under both schemes, so one of the
-two ships the wrong swatch. Measured: outside `src/styles/themes/`, `src/`
-holds exactly 2 colour literals, both `<meta name="theme-color">` in
-`src/layouts/Base.astro:54-55`. That is the exception and it is forced: a
-meta `content` attribute cannot hold a `var()`. The two values are the
-`--bg` of light and dark, so a theme that changes `--bg` must change them
-too. `scripts/check-themes.mjs` fails the build on any other literal in
-`src/**/*.{css,astro,ts}`.
+**Colours come from tokens, with no exception.** Symptom: a literal in a
+component renders the same under both schemes, so one of the two ships the
+wrong swatch. The two `<meta name="theme-color">` tags in
+`src/layouts/Base.astro:69-70` were the exception, and they were the bug:
+hardcoded at `#f2f3f4` and `#0c0f12`, the `--bg` pair of current, they
+painted mobile browser chrome in current's colours above every other
+theme's page. Four theme agents reported it.
+
+The pair is derived now. `Base.astro:3` imports the active theme as text
+through the `@theme-raw` alias (`astro.config.mjs:60`, the same
+`THEME_FILE` that `@theme` loads as a stylesheet), and
+`src/lib/theme-bg.mjs` returns the `--bg` of `:root` and of the dark
+block. So a theme is still one file: it has no shared file to edit and
+nothing to keep in sync. The parse is strict. A missing `--bg` in either
+block, or one holding a `var()`, throws with the file and the block named
+and the build exits 1, verified at both messages; a fallback default would
+put the original bug back and say nothing.
+`scripts/check-themes.mjs` asserts the extraction over every file in
+`src/styles/themes/`, so a theme that breaks the parse fails the check
+instead of shipping, and it now fails on a colour literal anywhere in
+`src/**/*.{css,astro,ts}`, those two meta tags included.
 
 **Adding a theme** is one file and nothing else: copy
 `src/styles/themes/current.css` to `src/styles/themes/<name>.css` and
@@ -183,6 +195,9 @@ rewritten for the preview.
 - `src/layouts/Base.astro`: the only layout. Head, metadata, social card tags.
 - `src/styles/global.css`: every selector, no palette. See Themes above.
 - `src/styles/themes/<name>.css`: one palette per file, light and dark.
+- `src/lib/theme-bg.mjs`: the light and dark `--bg` of the active theme, for
+  the two `<meta name="theme-color">` tags. Imported by `Base.astro` and by
+  `scripts/check-themes.mjs`, which is why it is `.mjs` and not `.ts`.
 - `src/pages/rss.xml.ts`: the feed, full post content via the container API.
 - `src/components/projects.ts`: the project list, plus star counts fetched from
   api.github.com during the build. On failure it falls back to `fallbackStars`

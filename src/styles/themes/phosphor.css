@@ -1,0 +1,100 @@
+/*
+ * Theme: phosphor
+ * Description: warm amber on near-black, every word monospace, dark first.
+ *
+ * Palette intent: an amber CRT read as a typeface choice, not a prop. One
+ * hue family, orange at 35 to 40 degrees, carried through background, text,
+ * rule and accent so nothing on the page is neutral grey. No scanline, no
+ * glow, no second hue.
+ *
+ * Dark is the designed mode. The ground is #100e09, a near-black with the
+ * same hue as the text, and the text is #ecdcc0, a cream rather than a
+ * saturated amber: measured, #ecdcc0 on #100e09 is 14.30:1 and the muted
+ * step #a89275 is 6.46:1, where a saturated amber body text leaves no room
+ * above it for a muted step at 4.5:1. The accent #f0b429 is where the amber
+ * is allowed to be amber, at 10.35:1 on the ground.
+ *
+ * Light is warm paper at the same temperature, #f8f2e6, with a dark warm
+ * brown text #231b11 at 15.23:1 and a burnt amber accent #8f4e0b at 5.77:1.
+ * It is not the dark block inverted: the accent moves down the same hue
+ * instead of across, because #f0b429 on paper measures 1.67:1.
+ *
+ * --bg-2 is the code fill, and the shiki token colours on it are fixed by
+ * github-light and github-dark, so the only question a theme answers is
+ * what they sit on. Light #efe6d4 costs them nothing measurable: the
+ * weakest token, comment #6e7781, is 3.67:1 here against 3.76:1 on the
+ * shipped grey. Dark #221d14 is one step further off --bg than the
+ * shipped pair (1.15:1 against 1.08:1) because an inline-code chip with
+ * no font change to mark it has only the fill left.
+ *
+ * To add a theme, copy src/styles/themes/current.css to
+ * src/styles/themes/<name>.css and change the values. Keep every token in
+ * both blocks: scripts/check-themes.mjs exits 1 and names the missing ones.
+ * See AGENTS.md, "Themes".
+ */
+
+:root {
+  /* Type. One stack: --sans reads --mono, so prose, chrome and code are the
+     same face and the page still makes zero font requests. */
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "DejaVu Sans Mono", monospace;
+  --sans: var(--mono);
+
+  /* Colour, light. --bg-2 is the code and inline-code fill, one step off
+     --bg. --rule is hairlines, --rule-strong is the 404 digits and the nav
+     separators. --accent-text is what sits on top of --accent. */
+  --bg: #f8f2e6;
+  --bg-2: #efe6d4;
+  --text: #231b11;
+  --muted: #655340;
+  --rule: #e0d4bc;
+  --rule-strong: #a4906c;
+  --accent: #8f4e0b;
+  --accent-text: #fbf6ec;
+
+  /* Prose scale. 1rem, not the 1.0625rem of a sans body, because the mono
+     glyph is 0.6em wide and 17px mono puts 59 characters in the 608px
+     column against 63 at 16px. Leading goes up to 1.65 for the same
+     reason: a mono line carries fewer words, so the return sweep is
+     longer. Code sizes are absent on purpose: `.prose pre` is pinned at
+     13px because the 73-character fenced-line budget in AGENTS.md is
+     measured there. */
+  --prose-size: 1rem;
+  --prose-leading: 1.65;
+  --prose-gap: 1.125rem;
+  --lead-size: 1.0625rem;
+
+  /* Headings. Lower floor and ceiling than a sans theme: mono at 34px
+     reads as a banner, so h1 stops at 30px and the hierarchy is carried
+     by the 600 weight in global.css. --h3-size stays 1px above
+     --prose-size so an h3 is not the body line it introduces. */
+  --h1-size: clamp(1.375rem, 1.1rem + 1.35vw, 1.875rem);
+  --h2-size: 1.25rem;
+  --h3-size: 1.0625rem;
+  --heading-leading: 1.3;
+
+  /* Measure and density. --wrap is the page, --measure is the prose column,
+     --label-col is the mono label gutter above 54rem, --gutter is the page
+     margin. .wrap uses min(), so no value here can overflow 400px.
+     --measure holds at 38rem: it sets the width of `.prose pre`, and the
+     574px content box the 73-character budget is measured in is
+     38rem minus the 2px border and the 2 x 1rem padding. Below 38rem
+     every published fenced block rewraps. */
+  --wrap: 52rem;
+  --measure: 38rem;
+  --label-col: 7.5rem;
+  --gutter: 1.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #100e09;
+    --bg-2: #221d14;
+    --text: #ecdcc0;
+    --muted: #a89275;
+    --rule: #2b2418;
+    --rule-strong: #6b5b3e;
+    --accent: #f0b429;
+    --accent-text: #100e09;
+  }
+}

@@ -1,0 +1,103 @@
+/*
+ * Theme: dense
+ * Description: everything monospace, tight leading and a wide measure, read like a man page.
+ *
+ * Palette intent: a terminal dashboard. The whole page is mono, so --sans
+ * repeats the --mono stack and prose joins the chrome instead of answering
+ * it. Neutrals are near-grey (light bg #f1f1ef holds 2 points of red over
+ * blue, dark bg #101110 one point), so the one blue, #34586e light and
+ * #8fb2c8 dark, is the only hue the theme contributes: it marks links,
+ * the focus ring, the blockquote rule and the hero caret, and nothing
+ * else. Colour inside a fenced block is Shiki's github-light and
+ * github-dark from astro.config.mjs:57, which no theme owns.
+ *
+ * Density intent: body is 14px mono at 1.45 leading, a 20.3px line box
+ * against 27.2px in current, and --prose-gap drops from 16px to 10px.
+ * --measure goes to 46rem, 736px, which is 87 characters at the measured
+ * 8.429px advance of 14px SF Mono, against about 80 for 17px sans in
+ * current. /posts/giving-agents-vision/ measures 4925px at a 1440px
+ * viewport, against 6205px for current. The 13px of `.prose pre` is 93%
+ * of the body size, so a fenced block reads as the same text rather than
+ * as a larger inset.
+ *
+ * To add a theme, copy src/styles/themes/current.css to
+ * src/styles/themes/<name>.css and change the values. Keep every token in
+ * both blocks: scripts/check-themes.mjs exits 1 and names the missing
+ * ones. See AGENTS.md, "Themes".
+ */
+
+:root {
+  /* Type. One stack for the whole page: --sans repeats --mono, so prose,
+     chrome and code share an advance width and nothing shifts between
+     them. Both ship with the OS, so the page makes zero font requests. */
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "DejaVu Sans Mono", monospace;
+  --sans: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "DejaVu Sans Mono", monospace;
+
+  /* Colour, light. --bg-2 is the code and inline-code fill, one step off
+     --bg. --rule is hairlines, --rule-strong is the 404 digits and the nav
+     separators. --accent-text is what sits on top of --accent. WCAG
+     ratios: --text 15.44:1 on --bg, --muted 6.56:1, --accent 6.71:1, and
+     --accent-text 6.71:1 on --accent. */
+  --bg: #f1f1ef;
+  --bg-2: #e3e3e0;
+  --text: #191a18;
+  --muted: #55564f;
+  --rule: #cfcfca;
+  --rule-strong: #adaea7;
+  --accent: #34586e;
+  --accent-text: #f1f1ef;
+
+  /* Prose scale. 14px at 1.45 is a 20.3px line box, and --prose-gap of
+     0.625rem puts 10px between prose blocks. Code sizes are absent on
+     purpose: `.prose pre` is pinned at 13px because the 73-character
+     fenced-line budget in AGENTS.md is measured there. Inline code lands
+     at 0.875em of 14px, 12.25px, and keeps its --bg-2 fill to stay
+     marked now that body text is mono too. */
+  --prose-size: 0.875rem;
+  --prose-leading: 1.45;
+  --prose-gap: 0.625rem;
+  --lead-size: 1rem;
+
+  /* Headings. The clamp gives 20.4px at a 400px viewport and hits its
+     26px ceiling at 1022px, against 24px and 34px in current. h2 at
+     18px and h3 at 16px sit one and two steps over the 14px body:
+     close, the way a man page section head is, and carried by the 600
+     weight in global.css. --heading-leading of 1.15 keeps a two-line
+     title tight. */
+  --h1-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.625rem);
+  --h2-size: 1.125rem;
+  --h3-size: 1rem;
+  --heading-leading: 1.15;
+
+  /* Measure and density. --measure of 46rem is 736px, 87 characters at
+     the 8.4px advance of 14px SF Mono, and leaves the 702px content box
+     of a `pre` 89 characters wide against the 73 the posts are written
+     to. --wrap is 46rem + 6.5rem + the --s5 gap of 1.5rem, so a .band
+     body above 54rem is exactly one --measure wide and no row carries
+     slack. .wrap uses min(), so no value here can overflow 400px. */
+  --wrap: 54rem;
+  --measure: 46rem;
+  --label-col: 6.5rem;
+  --gutter: 1rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* WCAG ratios: --text 14.11:1 on --bg, --muted 6.74:1, --accent
+       8.44:1, and --accent-text 8.44:1 on --accent. --rule is tuned to
+       1.38:1 and --rule-strong to 2.01:1, matching the 1.38:1 and 1.98:1
+       of the light block, because at the first values the hairlines
+       under .site-header and between .entry rows read as absent on a
+       1440px dark screenshot. */
+    --bg: #101110;
+    --bg-2: #1d1e1b;
+    --text: #dedfd9;
+    --muted: #9a9b93;
+    --rule: #2d2e2a;
+    --rule-strong: #46473f;
+    --accent: #8fb2c8;
+    --accent-text: #101110;
+  }
+}

@@ -14,6 +14,12 @@ const POSTS_DIR = new URL("./src/content/posts/", import.meta.url);
  * in git. `npm run build` and `npm run dev` both run
  * scripts/check-themes.mjs first, which exits 1 on an unknown name or a
  * theme missing a token.
+ *
+ * "@theme-raw" is the same file as text, for src/layouts/Base.astro: the
+ * two <meta name="theme-color"> tags hold the light and dark --bg as
+ * literals, because a content attribute cannot hold a var(), and
+ * src/lib/theme-bg.mjs reads them out of this text. One alias pair means
+ * the metas and the stylesheet cannot name different themes.
  */
 const THEME = process.env.THEME || "current";
 const THEME_FILE = fileURLToPath(
@@ -50,7 +56,9 @@ export default defineConfig({
   // there is nothing to exclude. public/robots.txt points at sitemap-index.xml.
   integrations: [sitemap(), rawMarkdown()],
   vite: {
-    resolve: { alias: { "@theme": THEME_FILE } },
+    resolve: {
+      alias: { "@theme": THEME_FILE, "@theme-raw": `${THEME_FILE}?raw` },
+    },
   },
   markdown: {
     shikiConfig: {
